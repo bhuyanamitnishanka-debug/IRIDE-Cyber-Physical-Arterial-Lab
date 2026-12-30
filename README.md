@@ -53,6 +53,12 @@ This repository deploys both the **Interactive 3D Lab** and a standalone **Docum
 - **Master BOM & QC Checklist**: Full civil, structural, lost-wax foundry, mechanical, 3D-print, and electronics table with **Export CSV**.
 - **V2.0 Development Roadmap & Printable Poster**: Six-sprint software-first plan (**220 h total**, critical path `IRIDE-001 → IRIDE-003 → IRIDE-006 → IRIDE-007` = `19 h` sequential), software-only release gate note, and one-click **Download Poster (A3 HTML)**.
 
+### 5. Mission Validation Workspace (`MissionValidationView`)
+- Session-level telemetry audit with event counts, timestamp/required-field checks, current E-stop latch state, and a recent-event evidence table.
+- Eight explicit validation gates covering A* navigation, storm rerouting, acknowledgement handoff, E-stop, ESP-NOW watchdog/CRC, actuation, vision calibration, and SAR-label integrity.
+- Exportable JSON audit snapshot containing the session events and validation-gate evidence requirements.
+- Clear separation between software-model checks and hardware/evidence gates; browser E-stop is not a certified physical safety circuit.
+
 ### 4. CAD & Code Vault (`CadFirmwareView`)
 Browse, filter, copy, and download engineering artifacts directly from the app, alongside the **10-byte ESP-NOW control frame layout** (`magic`, `ver`, `cmd`, `seq`, `left`, `right`, `crc16`, V2.0 6-byte ACK RTT note, `rx_boot` MAC discovery) and the **3-step vehicle avionics wiring schematic** (`3.7V LiPo → TP4056 → MT3608 5V Boost → ESP32-C3 → DRV8833 → Motors`).
 
