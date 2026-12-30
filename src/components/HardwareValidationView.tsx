@@ -18,6 +18,7 @@ export function HardwareValidationView() {
   const [decodeMessage, setDecodeMessage] = useState('No frame inspected yet.');
   const [linkStatus, setLinkStatus] = useState('ESTOP · safe boot');
   const monitor = useRef(new EspNowLinkMonitor());
+  const nextSequence = useRef(2);
 
   const decoded = useMemo(() => decodeEspNowFrame(frameHex), [frameHex]);
   const stoppingDistance = estimateStoppingDistance(vehicle.speed, kind === 'car' ? 2.4 : 0.9);
@@ -114,8 +115,8 @@ export function HardwareValidationView() {
             </label>
             <div className="mt-3 flex flex-wrap gap-2">
               <button onClick={inspectFrame} className="border border-cyan-500/60 bg-cyan-950/60 px-4 py-2 text-xs font-semibold text-cyan-100 hover:bg-cyan-900">Validate frame</button>
-              <button onClick={() => setFrameHex(toHex(encodeEspNowFrame('ESTOP', 2, 0, 0)))} className="border border-rose-500/50 px-3 py-2 text-xs text-rose-200">Load E-stop example</button>
-              <button onClick={() => setFrameHex(toHex(encodeEspNowFrame('CLEAR', 3, 0, 0)))} className="border border-slate-700 px-3 py-2 text-xs text-slate-300">Load clear example</button>
+              <button onClick={() => setFrameHex(toHex(encodeEspNowFrame('ESTOP', nextSequence.current++ & 0xff, 0, 0)))} className="border border-rose-500/50 px-3 py-2 text-xs text-rose-200">Load E-stop example</button>
+              <button onClick={() => setFrameHex(toHex(encodeEspNowFrame('CLEAR', nextSequence.current++ & 0xff, 0, 0)))} className="border border-slate-700 px-3 py-2 text-xs text-slate-300">Load clear example</button>
             </div>
             <div className="mt-4 border border-slate-800 bg-[#070B12] p-3">
               <div className="text-[10px] uppercase tracking-wider text-slate-500">Decoder result</div>
