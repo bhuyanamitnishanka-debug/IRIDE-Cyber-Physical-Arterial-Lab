@@ -118,9 +118,9 @@ Browse, filter, copy, and download engineering artifacts directly from the app, 
 │   ├── .nojekyll               # Disables Jekyll processing on GitHub Pages
 │   ├── overview.html           # Standalone GitHub Pages documentation/overview page
 │   └── assets/aistudio/        # Terrain relief map & reference animation clip
+├── firmware/
+│   └── esp32_hil_telemetry.ino   # Diagnostics-only ESP32 HIL telemetry node
 ├── src/
-│   ├── firmware/
-│   │   └── esp32_hil_telemetry.ino # Diagnostics-only ESP32 HIL telemetry node
 │   ├── hardware/
 │   │   └── espNowTelemetry.ts  # ESP-NOW frame codec, CRC and link watchdog
 │   ├── components/
@@ -133,7 +133,8 @@ Browse, filter, copy, and download engineering artifacts directly from the app, 
 │   ├── sim/
 │   │   ├── hangarScene.ts      # Three.js engine, lighting, tour, WebM recorder
 │   │   ├── speckleShader.ts    # Illustrative multiplicative SAR speckle helpers
-│   │   └── swarmAi.ts          # 32×20 A* pathfinder and mission state machine
+│   │   ├── swarmAi.ts          # 32×20 A* pathfinder and mission state machine
+│   │   └── vehicleDynamics.ts  # Bounded car/ship dynamics and energy model
 │   ├── App.tsx                 # Top navigation, tab routing, global E-stop & logs
 │   ├── index.css               # Tailwind CSS v4 entry and custom lab styling
 │   └── main.tsx                # React root mount
