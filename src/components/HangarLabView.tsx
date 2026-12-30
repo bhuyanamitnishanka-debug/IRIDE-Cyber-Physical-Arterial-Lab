@@ -247,6 +247,7 @@ export function HangarLabView({ estop, onSyncEstop, onLog, logs, engineRef }: Ha
   const [showLogs, setShowLogs] = useState(false);
   const [logFilter, setLogFilter] = useState<'all' | TelemetryEntry['type']>('all');
   const [contextLost, setContextLost] = useState(false);
+  const [webglError, setWebglError] = useState<string | null>(null);
   const refVideoEl = useRef<HTMLVideoElement | null>(null);
 
   const [hudState, setHudState] = useState({
@@ -280,63 +281,76 @@ export function HangarLabView({ estop, onSyncEstop, onLog, logs, engineRef }: Ha
 
   useEffect(() => {
     if (!mountRef.current) return;
-    const engine = new HangarLabEngine(mountRef.current, {
-      onSelectSat: (id) => {
-        setSelectedSatId(id);
-        onLogRef.current({
-          ts: new Date().toISOString(),
-          schema: '1.0',
-          src: 'sim',
-          type: 'sensor',
-          message: `Focused telemetry beam on ${id}.`,
-          payload: { satellite: id },
-        });
-      },
-      onFrameHud: (snap, sats, fps) => {
-        setHudState({
-          missionState: snap.state,
-          stormActive: snap.stormActive,
-          handoffCount: snap.handoffCount,
-          rerouteCount: snap.rerouteCount,
-          carX: snap.carAlpha.x,
-          carZ: snap.carAlpha.z,
-          carDist: snap.carAlpha.distanceTraveled,
-          shipX: snap.shipNeptune.x,
-          shipZ: snap.shipNeptune.z,
-          shipDist: snap.shipNeptune.distanceTraveled,
-          fps,
-        });
-        setSatList(sats);
-        drawNadirPip(pipRef.current, snap, sats, modeRef.current, cloudRef.current, looksRef.current);
-      },
-      onSwarmEvent: (ev: SwarmEvent) => {
-        onLogRef.current({
-          ts: new Date().toISOString(),
-          schema: '1.0',
-          src: 'sim',
-          type: ev.type,
-          message: ev.message,
-          payload: ev.payload,
-        });
-        if (ev.type === 'estop') {
-          onSyncEstopRef.current(ev.payload?.state === 'ESTOP');
-        }
-      },
-      onContextLost: (lost) => setContextLost(lost),
-    });
-
-    engineRef.current = engine;
-    onLogRef.current({
-      ts: new Date().toISOString(),
-      schema: '1.0',
-      src: 'system',
-      type: 'state',
-      message: '3D Hangar Digital Twin initialized (32×20 A* grid, 6 Nimbus SAR satellites).',
-    });
+    let engine: HangarLabEngine | null = null;
+    try {
+      engine = new HangarLabEngine(mountRef.current, {
+        onSelectSat: (id) => {
+          setSelectedSatId(id);
+          onLogRef.current({
+            ts: new Date().toISOString(),
+            schema: '1.0',
+            src: 'sim',
+            type: 'sensor',
+            message: `Focused telemetry beam on ${id}.`,
+            payload: { satellite: id },
+          });
+        },
+        onFrameHud: (snap, sats, fps) => {
+          setHudState({
+            missionState: snap.state,
+            stormActive: snap.stormActive,
+            handoffCount: snap.handoffCount,
+            rerouteCount: snap.rerouteCount,
+            carX: snap.carAlpha.x,
+            carZ: snap.carAlpha.z,
+            carDist: snap.carAlpha.distanceTraveled,
+            shipX: snap.shipNeptune.x,
+            shipZ: snap.shipNeptune.z,
+            shipDist: snap.shipNeptune.distanceTraveled,
+            fps,
+          });
+          setSatList(sats);
+          drawNadirPip(pipRef.current, snap, sats, modeRef.current, cloudRef.current, looksRef.current);
+        },
+        onSwarmEvent: (ev: SwarmEvent) => {
+          onLogRef.current({
+            ts: new Date().toISOString(),
+            schema: '1.0',
+            src: 'sim',
+            type: ev.type,
+            message: ev.message,
+            payload: ev.payload,
+          });
+          if (ev.type === 'estop') {
+            onSyncEstopRef.current(ev.payload?.state === 'ESTOP');
+          }
+        },
+        onContextLost: (lost) => setContextLost(lost),
+      });
+      setWebglError(null);
+      engineRef.current = engine;
+      onLogRef.current({
+        ts: new Date().toISOString(),
+        schema: '1.0',
+        src: 'system',
+        type: 'state',
+        message: '3D Hangar Digital Twin initialized (32×20 A* grid, 6 Nimbus SAR satellites).',
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'WebGL initialization failed.';
+      setWebglError(msg);
+      onLogRef.current({
+        ts: new Date().toISOString(),
+        schema: '1.0',
+        src: 'system',
+        type: 'state',
+        message: `WebGL unavailable: ${msg}`,
+      });
+    }
 
     return () => {
       engineRef.current = null;
-      engine.dispose();
+      engine?.dispose();
     };
   }, [engineRef]);
 
@@ -501,8 +515,23 @@ export function HangarLabView({ estop, onSyncEstop, onLog, logs, engineRef }: Ha
       {/* Isolated WebGL mount container */}
       <div ref={mountRef} className="h-full w-full" />
 
+      {/* WebGL unavailable / init error fallback */}
+      {webglError && (
+        <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#070B12]/95 p-6">
+          <div className="max-w-md border border-slate-700 bg-[#0F172A] p-5 text-center">
+            <h2 className="font-display text-base font-semibold text-slate-100">
+              3D WebGL View Unavailable
+            </h2>
+            <p className="mt-2 font-mono-tabular text-xs text-amber-300">{webglError}</p>
+            <p className="mt-2 text-xs text-slate-400">
+              Enable hardware acceleration in your browser or use the Orbital Map, Specs, and CAD &amp; Code tabs above.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Context lost fallback */}
-      {contextLost && (
+      {contextLost && !webglError && (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#070B12]/90">
           <div className="border border-slate-700 bg-slate-900 px-6 py-4 text-sm text-slate-200">
             WebGL rendering context interrupted. Restoring laboratory scene...
