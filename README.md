@@ -165,3 +165,17 @@ npm run preview # Serves dist/ locally
 ## Maintainer
 - **Amit Nishanka Bhuyan** ([@bhuyanamitnishanka-debug](https://github.com/bhuyanamitnishanka-debug)) — Lead AI System Architect
 
+### Navigation verification (V2.2)
+
+The A* pathfinder uses an admissible Euclidean heuristic scaled by the minimum terrain cost (0.72), matching the discounted road/pier edge costs. Invalid, blocked, and cross-medium start/goal cells are rejected before search. A focused Node test suite covers coordinate conversion, car/ship terrain isolation, blocked maritime cells, endpoint validation, same-cell routes, and the mission E-stop latch.
+
+Run locally with:
+
+```bash
+npm install
+npm test
+npm run lint
+npm run build
+```
+
+These are software-level regression checks; they do not validate physical vehicle dynamics, radio performance, actuator safety, or aerospace qualification.
