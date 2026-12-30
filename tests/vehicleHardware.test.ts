@@ -36,6 +36,10 @@ test('stopping distance follows v squared over twice braking acceleration', () =
   assert.throws(() => estimateStoppingDistance(1, 0), RangeError);
 });
 
+test('CRC-16/CCITT-FALSE matches the standard check vector', () => {
+  assert.equal(crc16CcittFalse(new TextEncoder().encode('123456789')), 0x29b1);
+});
+
 test('ESP-NOW 10-byte frame encodes and decodes signed PWM with CRC16', () => {
   const bytes = encodeEspNowFrame('DRIVE', 42, -120, 200);
   assert.equal(bytes.length, 10);
