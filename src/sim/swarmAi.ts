@@ -153,12 +153,24 @@ export function findPathAStar(
   const startK = key(start.col, start.row);
   const goalK = key(goal.col, goal.row);
 
-  if (!isWalkable(grid, goal.col, goal.row, kind, blockedSet)) {
+  // Reject invalid or blocked endpoints before indexing the grid or entering the search.
+  if (
+    !isWalkable(grid, start.col, start.row, kind, blockedSet) ||
+    !isWalkable(grid, goal.col, goal.row, kind, blockedSet)
+  ) {
     return [];
   }
 
+  // Road and pier discounts make the raw Euclidean heuristic too optimistic
+  // in the wrong direction (it can overestimate the discounted path cost).
+  // 0.72 is the minimum traversable terrain multiplier, so this scaled
+  // Euclidean distance remains an admissible and consistent lower bound.
+  const MIN_TERRAIN_MULTIPLIER = 0.72;
+  const heuristic = (col: number, row: number) =>
+    MIN_TERRAIN_MULTIPLIER * Math.hypot(goal.col - col, goal.row - row);
+
   const open: { col: number; row: number; f: number; g: number }[] = [
-    { col: start.col, row: start.row, g: 0, f: Math.hypot(goal.col - start.col, goal.row - start.row) },
+    { col: start.col, row: start.row, g: 0, f: heuristic(start.col, start.row) },
   ];
   const cameFrom: Record<string, GridPoint> = {};
   const gScore: Record<string, number> = { [startK]: 0 };
@@ -211,7 +223,7 @@ export function findPathAStar(
       if (tentativeG < (gScore[nk] ?? Infinity)) {
         cameFrom[nk] = { col: curr.col, row: curr.row };
         gScore[nk] = tentativeG;
-        const h = Math.hypot(goal.col - nc, goal.row - nr);
+        const h = heuristic(nc, nr);
         const existing = open.find((o) => o.col === nc && o.row === nr);
         if (existing) {
           existing.g = tentativeG;
