@@ -650,7 +650,7 @@ export class HangarLabEngine {
 
     // Camera & OrbitControls
     const aspect = (container.clientWidth || 1280) / (container.clientHeight || 720);
-    this.camera = new THREE.PerspectiveCamera(44, aspect, 0.2, 220);
+    this.camera = new THREE.PerspectiveCamera(aspect < 1 ? 72 : 44, aspect, 0.2, 220);
     this.camera.position.set(22, 16.5, 29.5);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -1375,6 +1375,7 @@ export class HangarLabEngine {
     const w = this.container.clientWidth || 1280;
     const h = this.container.clientHeight || 720;
     this.camera.aspect = w / h;
+    this.camera.fov = w < h ? 72 : 44;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
     if (this.composer) {

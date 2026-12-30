@@ -35,10 +35,12 @@ import {
 } from '../sim/swarmAi';
 import { applyCanvasSpeckle } from '../sim/speckleShader';
 import type { TelemetryEntry } from '../data/irideData';
+import type { LiveSimMetrics } from './MissionValidationView';
 
 interface HangarLabViewProps {
   estop: boolean;
   onSyncEstop: (latched: boolean) => void;
+  onSyncMetrics: (metrics: LiveSimMetrics) => void;
   onLog: (entry: TelemetryEntry) => void;
   logs: TelemetryEntry[];
   engineRef: React.MutableRefObject<HangarLabEngine | null>;
@@ -226,7 +228,14 @@ function drawNadirPip(
   }
 }
 
-export function HangarLabView({ estop, onSyncEstop, onLog, logs, engineRef }: HangarLabViewProps) {
+export function HangarLabView({
+  estop,
+  onSyncEstop,
+  onSyncMetrics,
+  onLog,
+  logs,
+  engineRef,
+}: HangarLabViewProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const pipRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -243,7 +252,9 @@ export function HangarLabView({ estop, onSyncEstop, onLog, logs, engineRef }: Ha
   const [looks, setLooks] = useState(3);
   const [selectedSatId, setSelectedSatId] = useState('SAT-1');
   const [activePreset, setActivePreset] = useState<CameraPreset>('overview');
-  const [dockCollapsed, setDockCollapsed] = useState(false);
+  const [dockCollapsed, setDockCollapsed] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches
+  );
   const [showLogs, setShowLogs] = useState(false);
   const [logFilter, setLogFilter] = useState<'all' | TelemetryEntry['type']>('all');
   const [contextLost, setContextLost] = useState(false);
@@ -270,6 +281,9 @@ export function HangarLabView({ estop, onSyncEstop, onLog, logs, engineRef }: Ha
   const looksRef = useRef(3);
   const onLogRef = useRef(onLog);
   const onSyncEstopRef = useRef(onSyncEstop);
+  const onSyncMetricsRef = useRef(onSyncMetrics);
+  const estopRef = useRef(estop);
+  const selectedSatRef = useRef(selectedSatId);
 
   useEffect(() => {
     modeRef.current = sensorMode;
@@ -277,6 +291,9 @@ export function HangarLabView({ estop, onSyncEstop, onLog, logs, engineRef }: Ha
     looksRef.current = looks;
     onLogRef.current = onLog;
     onSyncEstopRef.current = onSyncEstop;
+    onSyncMetricsRef.current = onSyncMetrics;
+    estopRef.current = estop;
+    selectedSatRef.current = selectedSatId;
   });
 
   useEffect(() => {
@@ -309,6 +326,22 @@ export function HangarLabView({ estop, onSyncEstop, onLog, logs, engineRef }: Ha
             shipDist: snap.shipNeptune.distanceTraveled,
             fps,
           });
+          onSyncMetricsRef.current({
+            missionState: snap.state,
+            stormActive: snap.stormActive,
+            handoffCount: snap.handoffCount,
+            rerouteCount: snap.rerouteCount,
+            carX: snap.carAlpha.x,
+            carZ: snap.carAlpha.z,
+            carDist: snap.carAlpha.distanceTraveled,
+            shipX: snap.shipNeptune.x,
+            shipZ: snap.shipNeptune.z,
+            shipDist: snap.shipNeptune.distanceTraveled,
+            selectedSatId: selectedSatRef.current,
+            sensorMode: modeRef.current,
+            cloudCover: cloudRef.current,
+            looks: looksRef.current,
+          });
           setSatList(sats);
           drawNadirPip(pipRef.current, snap, sats, modeRef.current, cloudRef.current, looksRef.current);
         },
@@ -329,6 +362,8 @@ export function HangarLabView({ estop, onSyncEstop, onLog, logs, engineRef }: Ha
       });
       setWebglError(null);
       engineRef.current = engine;
+      // The engine is rebuilt on every visit to this tab: re-apply a latched E-stop.
+      if (estopRef.current) engine.mission.triggerEstop();
       onLogRef.current({
         ts: new Date().toISOString(),
         schema: '1.0',

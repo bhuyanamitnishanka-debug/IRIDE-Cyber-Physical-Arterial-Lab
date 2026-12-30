@@ -5,7 +5,7 @@ import {
   Map as GoogleMap,
   useMap,
 } from '@vis.gl/react-google-maps';
-import { Eye, Pause, Play, Radio, RotateCcw } from 'lucide-react';
+import { Eye, Pause, Play, Radio, RotateCcw, Upload } from 'lucide-react';
 import type { TelemetryEntry } from '../data/irideData';
 
 const ROME_COAST = { lat: 41.8025, lng: 12.251 };
@@ -96,6 +96,119 @@ function SatOverlayLayer({ positions, isSar }: SatOverlayLayerProps) {
   return null;
 }
 
+const ROMAN_EMPIRE_COORDS = [
+  { lat: 55.0, lng: -3.5 },
+  { lat: 51.5, lng: 5.5 },
+  { lat: 47.5, lng: 16.5 },
+  { lat: 45.5, lng: 28.0 },
+  { lat: 41.0, lng: 39.0 },
+  { lat: 33.5, lng: 36.5 },
+  { lat: 30.0, lng: 31.2 },
+  { lat: 32.5, lng: 13.0 },
+  { lat: 35.8, lng: -5.8 },
+  { lat: 43.3, lng: -8.4 },
+  { lat: 48.5, lng: -4.5 },
+];
+
+const ROMAN_ARTERIAL_ROADS = [
+  { lat: 51.5, lng: -0.12 },
+  { lat: 48.85, lng: 2.35 },
+  { lat: 45.76, lng: 4.83 },
+  { lat: 41.9, lng: 12.49 },
+  { lat: 40.63, lng: 17.94 },
+  { lat: 41.32, lng: 19.45 },
+  { lat: 40.64, lng: 22.94 },
+  { lat: 41.01, lng: 28.97 },
+];
+
+const EUROPE_BOUNDS = {
+  north: 57.0,
+  south: 29.0,
+  east: 39.5,
+  west: -11.0,
+};
+
+interface RomanOverlayLayerProps {
+  showRoman: boolean;
+  customOverlayUrl: string | null;
+  overlayOpacity: number;
+}
+
+function RomanOverlayLayer({ showRoman, customOverlayUrl, overlayOpacity }: RomanOverlayLayerProps) {
+  const map = useMap();
+  const polyRef = useRef<google.maps.Polygon | null>(null);
+  const roadRef = useRef<google.maps.Polyline | null>(null);
+  const groundRef = useRef<google.maps.GroundOverlay | null>(null);
+
+  useEffect(() => {
+    if (!map) return;
+    if (showRoman) {
+      if (!polyRef.current) {
+        polyRef.current = new google.maps.Polygon({
+          paths: ROMAN_EMPIRE_COORDS,
+          strokeColor: '#dc2626',
+          strokeOpacity: 0.85,
+          strokeWeight: 2,
+          fillColor: '#991b1b',
+          fillOpacity: 0.14,
+          clickable: false,
+          map,
+        });
+      } else {
+        polyRef.current.setMap(map);
+      }
+      if (!roadRef.current) {
+        roadRef.current = new google.maps.Polyline({
+          path: ROMAN_ARTERIAL_ROADS,
+          geodesic: true,
+          strokeColor: '#fbbf24',
+          strokeOpacity: 0.88,
+          strokeWeight: 2.5,
+          clickable: false,
+          map,
+        });
+      } else {
+        roadRef.current.setMap(map);
+      }
+      map.panTo({ lat: 43.5, lng: 14.0 });
+      map.setZoom(4);
+    } else {
+      polyRef.current?.setMap(null);
+      roadRef.current?.setMap(null);
+    }
+  }, [map, showRoman]);
+
+  useEffect(() => {
+    if (!map) return;
+    if (groundRef.current) {
+      groundRef.current.setMap(null);
+      groundRef.current = null;
+    }
+    if (customOverlayUrl) {
+      groundRef.current = new google.maps.GroundOverlay(customOverlayUrl, EUROPE_BOUNDS, {
+        opacity: overlayOpacity / 100,
+      });
+      groundRef.current.setMap(map);
+      map.panTo({ lat: 43.5, lng: 14.0 });
+      map.setZoom(4);
+    }
+  }, [map, customOverlayUrl]);
+
+  useEffect(() => {
+    groundRef.current?.setOpacity(overlayOpacity / 100);
+  }, [overlayOpacity]);
+
+  useEffect(() => {
+    return () => {
+      polyRef.current?.setMap(null);
+      roadRef.current?.setMap(null);
+      groundRef.current?.setMap(null);
+    };
+  }, []);
+
+  return null;
+}
+
 interface OrbitalMapViewProps {
   estop: boolean;
   onLog: (entry: TelemetryEntry) => void;
@@ -108,6 +221,23 @@ export function OrbitalMapView({ estop, onLog }: OrbitalMapViewProps) {
   const [running, setRunning] = useState(false);
   const [shift, setShift] = useState(0);
   const [selectedSat, setSelectedSat] = useState('SAT-1');
+  const [showRoman, setShowRoman] = useState(false);
+  const [customOverlayUrl, setCustomOverlayUrl] = useState<string | null>(null);
+  const [overlayOpacity, setOverlayOpacity] = useState(70);
+  const overlayInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleOverlayUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setCustomOverlayUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
 
   useEffect(() => {
     if (!running || estop) return;
@@ -268,6 +398,61 @@ export function OrbitalMapView({ estop, onLog }: OrbitalMapViewProps) {
             </div>
           </dl>
         </div>
+
+        {/* Historical Roman Empire & Custom Map Overlay */}
+        <div className="space-y-2 border-t border-slate-800 pt-4">
+          <div className="text-xs font-medium text-slate-300">Historical Overlay</div>
+          <button
+            onClick={() => setShowRoman((prev) => !prev)}
+            className={`w-full border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+              showRoman
+                ? 'border-amber-400 bg-amber-500/20 text-amber-200'
+                : 'border-slate-700 bg-[#070B12] text-slate-300 hover:border-slate-500'
+            }`}
+          >
+            {showRoman ? 'Hide Roman Empire (117 AD)' : 'Show Roman Empire (117 AD)'}
+          </button>
+          <div className="flex gap-1.5">
+            <button
+              onClick={() => overlayInputRef.current?.click()}
+              className="flex flex-1 items-center justify-center gap-1.5 border border-slate-700 bg-[#162033] px-2.5 py-1.5 text-[11px] text-slate-200 hover:border-slate-500 whitespace-nowrap"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              Upload Map Image
+            </button>
+            {customOverlayUrl && (
+              <button
+                onClick={() => setCustomOverlayUrl(null)}
+                className="border border-red-500/50 bg-red-500/10 px-2.5 py-1.5 text-[11px] text-red-200 hover:bg-red-500/20 whitespace-nowrap"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          <input
+            ref={overlayInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleOverlayUpload}
+            className="hidden"
+          />
+          {customOverlayUrl && (
+            <div className="space-y-1">
+              <div className="flex justify-between font-mono-tabular text-[10.5px] text-slate-400">
+                <span>Overlay Opacity</span>
+                <span>{overlayOpacity}%</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={overlayOpacity}
+                onChange={(e) => setOverlayOpacity(Number(e.target.value))}
+                className="lab-slider lab-slider-amber w-full"
+              />
+            </div>
+          )}
+        </div>
       </aside>
 
       {/* Main Google Maps Viewport */}
@@ -302,6 +487,11 @@ export function OrbitalMapView({ estop, onLog }: OrbitalMapViewProps) {
                 style={{ width: '100%', height: '100%' }}
               >
                 <SatOverlayLayer positions={positions} isSar={isSar} />
+                <RomanOverlayLayer
+                  showRoman={showRoman}
+                  customOverlayUrl={customOverlayUrl}
+                  overlayOpacity={overlayOpacity}
+                />
                 {positions.map((sat) => {
                   const active = sat.id === selectedSat;
                   return (
