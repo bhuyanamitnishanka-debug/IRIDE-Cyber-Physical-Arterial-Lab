@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Chakra Petch", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-canvas: #070B12;
+  --color-surface: #0F172A;
+  --color-elevated: #162033;
+  --color-hairline: #1E293B;
+  --color-radar: #06B6D4;
+  --color-amber-signal: #F59E0B;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    background-color: #070B12;
+    color: #F1F5F9;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+
+  button,
+  a,
+  input,
+  select {
+    font-family: inherit;
+  }
+}
+
+.font-display {
+  font-family: "Chakra Petch", system-ui, sans-serif;
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp custom range inputs */
+input[type="range"].lab-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: #1E293B;
+  outline: none;
+}
+
+input[type="range"].lab-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: #06B6D4;
+  border: 1px solid #E0F2FE;
+  cursor: pointer;
+}
+
+input[type="range"].lab-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: #06B6D4;
+  border: 1px solid #E0F2FE;
+  cursor: pointer;
+}
+
+input[type="range"].lab-slider-amber::-webkit-slider-thumb {
+  background: #F59E0B;
+  border-color: #FEF3C7;
+}
+
+input[type="range"].lab-slider-amber::-moz-range-thumb {
+  background: #F59E0B;
+  border-color: #FEF3C7;
+}
+
+/* Subtle dark scrollbars for code/log drawers */
+.lab-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.lab-scroll::-webkit-scrollbar-track {
+  background: #070B12;
+}
+
+.lab-scroll::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+
+.lab-scroll::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Ensure Google Maps InfoWindow and controls blend cleanly */
+.gm-style-iw-c {
+  background: #0F172A !important;
+  color: #F1F5F9 !important;
+  border: 1px solid #1E293B !important;
+}
+.gm-style-iw-tc::after {
+  background: #0F172A !important;
+}

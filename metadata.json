@@ -1,0 +1,6 @@
+{
+  "name": "IRIDE Cyber-Physical Arterial Lab",
+  "description": "Ground-scale 3D industrial hangar digital twin, multi-agent A* swarm simulator, illustrative X-band SAR speckle lab, Google Maps Rome coast orbital tracker, and CAD/firmware reference for Italy's IRIDE Nimbus SAR constellation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
