@@ -53,6 +53,24 @@ This repository deploys both the **Interactive 3D Lab** and a standalone **Docum
 - **Master BOM & QC Checklist**: Full civil, structural, lost-wax foundry, mechanical, 3D-print, and electronics table with **Export CSV**.
 - **V2.0 Development Roadmap & Printable Poster**: Six-sprint software-first plan (**220 h total**, critical path `IRIDE-001 → IRIDE-003 → IRIDE-006 → IRIDE-007` = `19 h` sequential), software-only release gate note, and one-click **Download Poster (A3 HTML)**.
 
+### 6. V2.3 Vehicle Dynamics & Hardware Validation Workspace (experimental)
+- **Planar vehicle dynamics:** bounded acceleration/braking, yaw-rate-limited heading response, vehicle-specific car/ship parameter sets, cubic speed drag, and an illustrative energy-consumption estimate.
+- **Mission integration:** A* waypoint following now advances through the dynamics model instead of teleport-like constant-speed kinematics.
+- **ESP-NOW frame codec:** 10-byte V1 frame encoder/decoder, signed PWM decoding, CRC-16/CCITT-FALSE validation, and modulo-256 sequence replay/stale-frame guard.
+- **Link monitor:** safe-boot E-stop latch, valid-frame receive age, and 500 ms stale-link indication.
+- **ESP32 telemetry firmware:** `firmware/esp32_hil_telemetry.ino` is a diagnostics-only ESP32-NOW receiver that emits newline-delimited JSON with device ID, firmware version, RSSI (when available), receive age, CRC/malformed/replay counters, physical/software E-stop and link state. It deliberately does not drive motors.
+- **HIL evidence boundary:** packet inspection and a diagnostics firmware reference are provided, but the browser does not transmit ESP-NOW or connect to a physical device. A trusted serial/radio gateway, device identity, measured timestamps/RSSI, and bench evidence are required for real HIL.
+- **Regression coverage:** car/ship acceleration and yaw bounds, energy integration, stopping-distance calculation, packet CRC, sequence wrap/replay, safe boot, and watchdog timeout.
+
+Run:
+```bash
+npm test
+npm run lint
+npm run build
+```
+
+The vehicle parameters are illustrative and must be identified from measured mass, thrust/motor curves, braking tests, drag, battery and steering response. This software is not a certified safety system; use an independent hardwired E-stop and keep actuators disconnected during initial protocol tests.
+
 ### 5. Mission Validation Workspace (`MissionValidationView`)
 - Session-level telemetry audit with event counts, timestamp/required-field checks, current E-stop latch state, and a recent-event evidence table.
 - Eight explicit validation gates covering A* navigation, storm rerouting, acknowledgement handoff, E-stop, ESP-NOW watchdog/CRC, actuation, vision calibration, and SAR-label integrity.
@@ -100,7 +118,11 @@ Browse, filter, copy, and download engineering artifacts directly from the app, 
 │   ├── .nojekyll               # Disables Jekyll processing on GitHub Pages
 │   ├── overview.html           # Standalone GitHub Pages documentation/overview page
 │   └── assets/aistudio/        # Terrain relief map & reference animation clip
+├── firmware/
+│   └── esp32_hil_telemetry.ino   # Diagnostics-only ESP32 HIL telemetry node
 ├── src/
+│   ├── hardware/
+│   │   └── espNowTelemetry.ts  # ESP-NOW frame codec, CRC and link watchdog
 │   ├── components/
 │   │   ├── HangarLabView.tsx   # 3D lab HUD, Nadir PiP, telemetry drawer, controls
 │   │   ├── OrbitalMapView.tsx  # Google Maps Rome / Ostia coast tracker
@@ -111,7 +133,8 @@ Browse, filter, copy, and download engineering artifacts directly from the app, 
 │   ├── sim/
 │   │   ├── hangarScene.ts      # Three.js engine, lighting, tour, WebM recorder
 │   │   ├── speckleShader.ts    # Illustrative multiplicative SAR speckle helpers
-│   │   └── swarmAi.ts          # 32×20 A* pathfinder and mission state machine
+│   │   ├── swarmAi.ts          # 32×20 A* pathfinder and mission state machine
+│   │   └── vehicleDynamics.ts  # Bounded car/ship dynamics and energy model
 │   ├── App.tsx                 # Top navigation, tab routing, global E-stop & logs
 │   ├── index.css               # Tailwind CSS v4 entry and custom lab styling
 │   └── main.tsx                # React root mount

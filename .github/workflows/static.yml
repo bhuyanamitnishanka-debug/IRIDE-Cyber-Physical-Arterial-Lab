@@ -38,7 +38,7 @@ jobs:
       - name: Typecheck
         run: npm run lint
 
-      - name: Run navigation regression tests
+      - name: Run regression tests
         run: npm test
 
       - name: Build for GitHub Pages
