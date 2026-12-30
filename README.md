@@ -58,7 +58,8 @@ This repository deploys both the **Interactive 3D Lab** and a standalone **Docum
 - **Mission integration:** A* waypoint following now advances through the dynamics model instead of teleport-like constant-speed kinematics.
 - **ESP-NOW frame codec:** 10-byte V1 frame encoder/decoder, signed PWM decoding, CRC-16/CCITT-FALSE validation, and modulo-256 sequence replay/stale-frame guard.
 - **Link monitor:** safe-boot E-stop latch, valid-frame receive age, and 500 ms stale-link indication.
-- **HIL evidence boundary:** packet inspection and test workflow are provided, but the browser does not transmit ESP-NOW or connect to a physical device. A trusted serial/radio gateway, device identity, measured timestamps/RSSI, and bench evidence are required for real HIL.
+- **ESP32 telemetry firmware:** `firmware/esp32_hil_telemetry.ino` is a diagnostics-only ESP32-NOW receiver that emits newline-delimited JSON with device ID, firmware version, RSSI (when available), receive age, CRC/malformed/replay counters, physical/software E-stop and link state. It deliberately does not drive motors.
+- **HIL evidence boundary:** packet inspection and a diagnostics firmware reference are provided, but the browser does not transmit ESP-NOW or connect to a physical device. A trusted serial/radio gateway, device identity, measured timestamps/RSSI, and bench evidence are required for real HIL.
 - **Regression coverage:** car/ship acceleration and yaw bounds, energy integration, stopping-distance calculation, packet CRC, sequence wrap/replay, safe boot, and watchdog timeout.
 
 Run:
@@ -118,6 +119,8 @@ Browse, filter, copy, and download engineering artifacts directly from the app, 
 │   ├── overview.html           # Standalone GitHub Pages documentation/overview page
 │   └── assets/aistudio/        # Terrain relief map & reference animation clip
 ├── src/
+│   ├── firmware/
+│   │   └── esp32_hil_telemetry.ino # Diagnostics-only ESP32 HIL telemetry node
 │   ├── hardware/
 │   │   └── espNowTelemetry.ts  # ESP-NOW frame codec, CRC and link watchdog
 │   ├── components/
