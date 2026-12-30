@@ -14,14 +14,14 @@ This repository deploys both the **Interactive 3D Lab** and a standalone **Docum
 
 | Page | Published Path | Source |
 | --- | --- | --- |
-| **Interactive 3D Lab** | `https://bhuyanamitnishanka-debug.github.io/<repository-name>/` | `dist/index.html` (Vite build) |
-| **Project Overview Page** | `https://bhuyanamitnishanka-debug.github.io/<repository-name>/overview.html` | [`public/overview.html`](public/overview.html) |
+| **Interactive 3D Lab** | [`https://bhuyanamitnishanka-debug.github.io/IRIDE-Cyber-Physical-Arterial-Lab/`](https://bhuyanamitnishanka-debug.github.io/IRIDE-Cyber-Physical-Arterial-Lab/) | `dist/index.html` (Vite build) |
+| **Project Overview Page** | [`https://bhuyanamitnishanka-debug.github.io/IRIDE-Cyber-Physical-Arterial-Lab/overview.html`](https://bhuyanamitnishanka-debug.github.io/IRIDE-Cyber-Physical-Arterial-Lab/overview.html) | [`public/overview.html`](public/overview.html) |
 
 ### Deploy Steps
 1. **Enable GitHub Pages from Actions**:
    - Open your repository **Settings → Pages**.
    - Under **Build and deployment → Source**, select **GitHub Actions**.
-2. **Use the unified workflow** — [`.github/workflows/static.yml`](.github/workflows/static.yml) installs dependencies, runs `npm run lint`, builds Vite (`npm run build`) with `VITE_BASE_PATH=/<repository-name>/`, and deploys `dist/` to GitHub Pages on every push to `main`. (Duplicate workflow files are not needed.)
+2. **Use the unified workflow** — [`.github/workflows/static.yml`](.github/workflows/static.yml) installs dependencies (`--legacy-peer-deps` for the `vite@8` / `esbuild` optional peer constraint), runs `npm run lint`, builds Vite (`npm run build`) with `VITE_BASE_PATH=/IRIDE-Cyber-Physical-Arterial-Lab/`, and deploys `dist/` to GitHub Pages on every push to `main`.
 3. *(Optional)* **Google Maps Orbital Tab**:
    - Add `VITE_GOOGLE_MAPS_API_KEY` under **Settings → Secrets and variables → Actions** to enable the live Rome / Fiumicino / Ostia coast map in the deployed Pages build.
 4. **Push to `main`** (or trigger manually via **Actions → Deploy static content to Pages → Run workflow**).

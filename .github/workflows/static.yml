@@ -30,9 +30,9 @@ jobs:
       - name: Install dependencies
         run: |
           if [ -f package-lock.json ]; then
-            npm ci
+            npm ci --no-audit --no-fund --legacy-peer-deps
           else
-            npm install
+            npm install --no-audit --no-fund --legacy-peer-deps
           fi
 
       - name: Typecheck
@@ -45,11 +45,10 @@ jobs:
         run: npm run build
 
       - name: Verify build output
-        run: test -f dist/index.html
-
-      - name: Setup Pages
-        if: github.event_name != 'pull_request'
-        uses: actions/configure-pages@v5
+        run: |
+          test -f dist/index.html
+          test -f dist/overview.html
+          test -f dist/.nojekyll
 
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
