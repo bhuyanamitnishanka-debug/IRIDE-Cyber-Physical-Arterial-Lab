@@ -8,6 +8,20 @@ An interactive web-based aerospace digital twin and engineering reference for It
 > - Firmware sketches are **Experimental** — always bench-test with wheels or propellers lifted off the ground and replace placeholder MAC addresses before unicast operation.
 > - Unverified orbital, X-band RF, and mechanical CAD tolerances are explicitly flagged **Needs Verification** inside the Specs & Matrix tab.
 
+## Live Demo & GitHub Pages Deployment
+
+This repository includes a production GitHub Actions workflow at [`.github/workflows/vite-pages.yml`](.github/workflows/vite-pages.yml) that typechecks (`npm run lint`), builds the Vite bundle (`npm run build`) with `VITE_BASE_PATH=/<repository-name>/`, and deploys `dist/` to **GitHub Pages** on every push to `main`.
+
+### Deploy Steps
+1. **Replace the default `static.yml` workflow** (if present) — GitHub's starter "Deploy static content to Pages" workflow uploads raw repository files instead of building the Vite app. Delete `.github/workflows/static.yml` once `.github/workflows/vite-pages.yml` is pushed to `main`.
+2. **Enable GitHub Pages from Actions**:
+   - Open your repository **Settings → Pages**.
+   - Under **Build and deployment → Source**, select **GitHub Actions**.
+3. *(Optional)* **Google Maps Orbital Tab**:
+   - Add `VITE_GOOGLE_MAPS_API_KEY` under **Settings → Secrets and variables → Actions** to enable the live Rome / Fiumicino / Ostia coast map in the deployed Pages build.
+4. **Push to `main`** (or trigger manually via **Actions → Deploy Vite App to GitHub Pages → Run workflow**).
+5. Once deployed, the live site URL appears in the `deploy` job summary (`https://bhuyanamitnishanka-debug.github.io/<repository-name>/`).
+
 ---
 
 ## Features
@@ -70,6 +84,8 @@ Browse, filter, copy, and download engineering artifacts directly from the app, 
 ## Project Structure
 
 ```text
+├── .github/workflows/
+│   └── vite-pages.yml          # GitHub Actions typecheck, Vite build & Pages deploy
 ├── public/assets/aistudio/     # Terrain relief map & reference animation clip
 ├── src/
 │   ├── components/
@@ -129,3 +145,10 @@ npm run preview # Serves dist/ locally
 - **3D Rendering**: Three.js (WebGL, procedural textures, custom GLSL/canvas speckle)
 - **Mapping**: `@vis.gl/react-google-maps`
 - **Hardware Reference**: ESP32 / ESP32-C3 / AI-Thinker ESP32-CAM, ESP-NOW, DRV8833, OpenCV
+- **CI/CD & Hosting**: GitHub Actions + GitHub Pages (`.github/workflows/vite-pages.yml`)
+
+---
+
+## Maintainer
+- **Amit Nishanka Bhuyan** ([@bhuyanamitnishanka-debug](https://github.com/bhuyanamitnishanka-debug)) — Lead AI System Architect
+

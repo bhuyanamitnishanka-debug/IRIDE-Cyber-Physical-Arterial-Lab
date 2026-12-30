@@ -908,7 +908,7 @@ export function HangarLabView({ estop, onSyncEstop, onLog, logs, engineRef }: Ha
               </div>
               <div className="flex items-center gap-2">
                 <a
-                  href="/assets/aistudio/gemini_generated_video_8874c7fe_a60f2895.mp4"
+                  href={`${import.meta.env.BASE_URL}assets/aistudio/gemini_generated_video_8874c7fe_a60f2895.mp4`}
                   download="iride-reference-animation.mp4"
                   className="flex items-center gap-1 border border-slate-700 bg-[#162033] px-2.5 py-1 text-[11px] text-slate-200 hover:border-slate-500 whitespace-nowrap"
                 >
@@ -928,7 +928,7 @@ export function HangarLabView({ estop, onSyncEstop, onLog, logs, engineRef }: Ha
             <div className="bg-black">
               <video
                 ref={refVideoEl}
-                src="/assets/aistudio/gemini_generated_video_8874c7fe_a60f2895.mp4"
+                src={`${import.meta.env.BASE_URL}assets/aistudio/gemini_generated_video_8874c7fe_a60f2895.mp4`}
                 controls
                 loop
                 autoPlay

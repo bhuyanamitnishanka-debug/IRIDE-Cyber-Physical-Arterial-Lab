@@ -855,7 +855,7 @@ export class HangarLabEngine {
     // Attempt loading the user's attached Roman Empire reference map cleanly
     const loader = new THREE.TextureLoader();
     loader.load(
-      '/assets/aistudio/image_51bf5dec.png',
+      `${import.meta.env.BASE_URL}assets/aistudio/image_51bf5dec.png`,
       (tex) => {
         if (this.disposed) return;
         tex.colorSpace = THREE.SRGBColorSpace;
