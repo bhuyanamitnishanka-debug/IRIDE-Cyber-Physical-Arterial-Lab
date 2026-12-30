@@ -1,5 +1,6 @@
 // Multi-agent A* navigation, land/water isolation, dynamic storm rerouting,
 // acknowledgment-based Portus Ostia handoff, and instant E-stop failsafe.
+import { stepVehicleDynamics } from './vehicleDynamics';
 
 export const GRID_COLS = 32;
 export const GRID_ROWS = 20;
@@ -30,6 +31,8 @@ export interface AgentState {
   waypointIdx: number;
   distanceTraveled: number;
   lastAck: boolean;
+  /** Estimated onboard energy consumed by the software dynamics model (Wh). */
+  energyUsedWh?: number;
 }
 
 export interface MissionSnapshot {
@@ -481,17 +484,23 @@ export class SwarmMissionController {
       return false;
     }
 
-    const step = Math.min(dist, agent.baseSpeed * dt);
-    agent.x += (dx / dist) * step;
-    agent.z += (dz / dist) * step;
-    agent.speed = agent.baseSpeed;
-    agent.distanceTraveled += step;
-
     const targetHeading = Math.atan2(dz, dx);
-    let deltaAngle = targetHeading - agent.heading;
-    while (deltaAngle > Math.PI) deltaAngle -= Math.PI * 2;
-    while (deltaAngle < -Math.PI) deltaAngle += Math.PI * 2;
-    agent.heading += deltaAngle * Math.min(1, dt * 8.5);
+    const previousX = agent.x;
+    const previousZ = agent.z;
+    const dynamics = stepVehicleDynamics({
+      kind: agent.kind,
+      x: agent.x,
+      z: agent.z,
+      heading: agent.heading,
+      speed: agent.speed,
+      energyUsedWh: agent.energyUsedWh ?? 0,
+    }, targetHeading, agent.baseSpeed, dt);
+    agent.x = dynamics.x;
+    agent.z = dynamics.z;
+    agent.heading = dynamics.heading;
+    agent.speed = dynamics.speed;
+    agent.energyUsedWh = dynamics.energyUsedWh;
+    agent.distanceTraveled += Math.hypot(agent.x - previousX, agent.z - previousZ);
     return false;
   }
 
