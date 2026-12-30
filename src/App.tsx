@@ -5,10 +5,11 @@ import { OrbitalMapView } from './components/OrbitalMapView';
 import { SpecsMatrixView } from './components/SpecsMatrixView';
 import { CadFirmwareView } from './components/CadFirmwareView';
 import { MissionValidationView } from './components/MissionValidationView';
+import { HardwareValidationView } from './components/HardwareValidationView';
 import type { HangarLabEngine } from './sim/hangarScene';
 import type { TelemetryEntry } from './data/irideData';
 
-type TabId = 'lab' | 'map' | 'specs' | 'cad' | 'validation';
+type TabId = 'lab' | 'map' | 'specs' | 'cad' | 'validation' | 'hardware';
 
 const NAV_TABS: Array<{ id: TabId; label: string }> = [
   { id: 'lab', label: '3D Lab' },
@@ -16,6 +17,7 @@ const NAV_TABS: Array<{ id: TabId; label: string }> = [
   { id: 'specs', label: 'Specs' },
   { id: 'cad', label: 'CAD & Code' },
   { id: 'validation', label: 'Validation' },
+  { id: 'hardware', label: 'V2.3 HIL' },
 ];
 
 const QUOTA_HELP_URL =
@@ -184,6 +186,7 @@ export default function App() {
         {activeTab === 'specs' && <SpecsMatrixView />}
         {activeTab === 'cad' && <CadFirmwareView />}
         {activeTab === 'validation' && <MissionValidationView logs={logs} estop={estop} />}
+        {activeTab === 'hardware' && <HardwareValidationView />}
       </main>
     </div>
   );
